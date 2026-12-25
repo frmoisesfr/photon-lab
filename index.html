@@ -35,33 +35,49 @@
   <div class="loader" id="loader">
     <img src="logo.png" width="960" height="400" alt="Photon Lab">
     <div class="track" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100" id="track"><div class="fill" id="fill"></div></div>
-    <p class="status" id="status" aria-live="polite">Cargando el laboratorio…</p>
-    <p class="credit">Juego creado por frMoisesfr</p>
+    <p class="status" id="status" aria-live="polite"></p>
+    <p class="credit" id="credit">Juego creado por frMoisesfr</p>
   </div>
   <script>
+    const spanish = /^(es|ca|eu|gl)/i.test(navigator.language);
+    const texts = spanish ? {
+      loading: "Cargando el laboratorio…", credit: "Juego creado por frMoisesfr", bar: "Cargando",
+      start: "No se ha podido iniciar el juego. Recarga la página.",
+      download: "No se ha podido descargar el juego. Revisa tu conexión y recarga la página.",
+      browser: "Este navegador no puede ejecutar el juego. Prueba con una versión reciente de Chrome, Safari, Firefox o Edge."
+    } : {
+      loading: "Loading the lab…", credit: "Game created by frMoisesfr", bar: "Loading",
+      start: "The game could not start. Reload the page.",
+      download: "The game could not be downloaded. Check your connection and reload the page.",
+      browser: "This browser can't run the game. Try a recent version of Chrome, Safari, Firefox or Edge."
+    };
+    document.documentElement.lang = spanish ? "es" : "en";
     const loader = document.getElementById("loader");
     const fill = document.getElementById("fill");
     const track = document.getElementById("track");
     const status = document.getElementById("status");
+    track.setAttribute("aria-label", texts.bar);
+    status.textContent = texts.loading;
+    document.getElementById("credit").textContent = texts.credit;
     const fail = text => { track.hidden = true; status.textContent = text; };
 
     const config = {
       arguments: [],
-      dataUrl: "Build/9961b6d330ae4d374d442ec71d1415c9.data",
-      frameworkUrl: "Build/ef0ce08c471bb00410d086c391f85158.framework.js",
-      codeUrl: "Build/ade8aa7d44ade63d6cc18e8b1b12853b.wasm",
+      dataUrl: "Build/268f2648434a60783d7c7478c5a2b3a2.data",
+      frameworkUrl: "Build/e079101350daba14a027cb8ea39e6619.framework.js",
+      codeUrl: "Build/d0d760d7fedadd3084da8e5b7dce65bd.wasm",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "DefaultCompany",
       productName: "Photon Lab",
       productVersion: "1.0",
       // Sharp on phones without paying for 3x screens.
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
-      showBanner: (message, type) => { if (type === "error") fail("No se ha podido iniciar el juego. Recarga la página."); console.log(message); }
+      showBanner: (message, type) => { if (type === "error") fail(texts.start); console.log(message); }
     };
 
     const script = document.createElement("script");
-    script.src = "Build/b47d64c49b26df2d6c31bf901e0d04ea.loader.js";
-    script.onerror = () => fail("No se ha podido descargar el juego. Revisa tu conexión y recarga la página.");
+    script.src = "Build/7af86a61b3f1fe9ed2663b0538af03c2.loader.js";
+    script.onerror = () => fail(texts.download);
     script.onload = () => {
       createUnityInstance(document.getElementById("unity-canvas"), config, progress => {
         fill.style.transform = "scaleX(" + progress + ")";
@@ -71,7 +87,7 @@
         setTimeout(() => loader.remove(), 600);
       }).catch(error => {
         console.error(error);
-        fail("Este navegador no puede ejecutar el juego. Prueba con una versión reciente de Chrome, Safari, Firefox o Edge.");
+        fail(texts.browser);
       });
     };
     document.body.appendChild(script);
