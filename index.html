@@ -61,11 +61,17 @@
     document.getElementById("credit").textContent = texts.credit;
     const fail = text => { track.hidden = true; status.textContent = text; };
 
+    // Sent by the game (PhotonLab.jslib) after drawing its first frame, so there is no blank gap.
+    window.addEventListener("photon-ready", () => {
+      loader.classList.add("done");
+      setTimeout(() => loader.remove(), 600);
+    }, { once: true });
+
     const config = {
       arguments: [],
-      dataUrl: "Build/268f2648434a60783d7c7478c5a2b3a2.data",
-      frameworkUrl: "Build/e079101350daba14a027cb8ea39e6619.framework.js",
-      codeUrl: "Build/d0d760d7fedadd3084da8e5b7dce65bd.wasm",
+      dataUrl: "Build/df95bf580e949c9cc922d3ad746e9dd4.data",
+      frameworkUrl: "Build/bff9d7dbd748aec655dde9538c3e17f8.framework.js",
+      codeUrl: "Build/e587da48790608005c0f2c5032db5bbe.wasm",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "DefaultCompany",
       productName: "Photon Lab",
@@ -76,15 +82,12 @@
     };
 
     const script = document.createElement("script");
-    script.src = "Build/7af86a61b3f1fe9ed2663b0538af03c2.loader.js";
+    script.src = "Build/58cb80fe7a78b18874fda6f91886b114.loader.js";
     script.onerror = () => fail(texts.download);
     script.onload = () => {
       createUnityInstance(document.getElementById("unity-canvas"), config, progress => {
         fill.style.transform = "scaleX(" + progress + ")";
         track.setAttribute("aria-valuenow", Math.round(progress * 100));
-      }).then(() => {
-        loader.classList.add("done");
-        setTimeout(() => loader.remove(), 600);
       }).catch(error => {
         console.error(error);
         fail(texts.browser);
