@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Photon Lab</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="Dirige la luz con espejos, prismas y filtros para devolver la energía al laboratorio. Juego creado por frMoisesfr.">
+  <meta name="theme-color" content="#090e1d">
+  <meta property="og:title" content="Photon Lab">
+  <meta property="og:description" content="Dirige la luz con espejos, prismas y filtros para devolver la energía al laboratorio.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://frmoisesfr.github.io/photon-lab/">
+  <meta property="og:image" content="https://frmoisesfr.github.io/photon-lab/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    html, body { margin: 0; height: 100%; background: #090e1d; color: #eaf1ff; overflow: hidden; overscroll-behavior: none; font-family: system-ui, sans-serif; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; padding: 24px; box-sizing: border-box; background: radial-gradient(circle at 50% 42%, #1b2a58, #090e1d 65%); transition: opacity .5s; }
+    .loader.done { opacity: 0; pointer-events: none; }
+    .loader img { width: min(80vw, 440px); height: auto; }
+    .track { width: min(70vw, 340px); height: 8px; border-radius: 4px; background: #22305a; overflow: hidden; }
+    .fill { width: 100%; height: 100%; border-radius: 4px; background: #ffc857; transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+    .status { margin: 0; min-height: 1.5em; color: #9dacd6; text-align: center; }
+    .credit { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); margin: 0; color: #9dacd6; font-size: 15px; }
+    @media (prefers-reduced-motion: reduce) { .loader, .fill { transition: none; } }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1" aria-label="Photon Lab"></canvas>
+  <div class="loader" id="loader">
+    <img src="logo.png" width="960" height="400" alt="Photon Lab">
+    <div class="track" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100" id="track"><div class="fill" id="fill"></div></div>
+    <p class="status" id="status" aria-live="polite">Cargando el laboratorio…</p>
+    <p class="credit">Juego creado por frMoisesfr</p>
+  </div>
+  <script>
+    const loader = document.getElementById("loader");
+    const fill = document.getElementById("fill");
+    const track = document.getElementById("track");
+    const status = document.getElementById("status");
+    const fail = text => { track.hidden = true; status.textContent = text; };
+
+    const config = {
+      arguments: [],
+      dataUrl: "Build/9961b6d330ae4d374d442ec71d1415c9.data",
+      frameworkUrl: "Build/ef0ce08c471bb00410d086c391f85158.framework.js",
+      codeUrl: "Build/ade8aa7d44ade63d6cc18e8b1b12853b.wasm",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "DefaultCompany",
+      productName: "Photon Lab",
+      productVersion: "1.0",
+      // Sharp on phones without paying for 3x screens.
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      showBanner: (message, type) => { if (type === "error") fail("No se ha podido iniciar el juego. Recarga la página."); console.log(message); }
+    };
+
+    const script = document.createElement("script");
+    script.src = "Build/b47d64c49b26df2d6c31bf901e0d04ea.loader.js";
+    script.onerror = () => fail("No se ha podido descargar el juego. Revisa tu conexión y recarga la página.");
+    script.onload = () => {
+      createUnityInstance(document.getElementById("unity-canvas"), config, progress => {
+        fill.style.transform = "scaleX(" + progress + ")";
+        track.setAttribute("aria-valuenow", Math.round(progress * 100));
+      }).then(() => {
+        loader.classList.add("done");
+        setTimeout(() => loader.remove(), 600);
+      }).catch(error => {
+        console.error(error);
+        fail("Este navegador no puede ejecutar el juego. Prueba con una versión reciente de Chrome, Safari, Firefox o Edge.");
+      });
+    };
+    document.body.appendChild(script);
+    document.addEventListener("contextmenu", event => event.preventDefault());
+  </script>
+</body>
+</html>
