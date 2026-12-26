@@ -69,9 +69,9 @@
 
     const config = {
       arguments: [],
-      dataUrl: "Build/0704a7a2ac0b515f462b5589c1ae3ca7.data",
-      frameworkUrl: "Build/36bfbefb17409751fc064bf4b2bc2033.framework.js",
-      codeUrl: "Build/47ae4107657816776a58d9935319a0a5.wasm",
+      dataUrl: "Build/e854e9e7cecbddcd0815705390d4443b.data",
+      frameworkUrl: "Build/dd13a4611ed42a236bb02f78a9969bc7.framework.js",
+      codeUrl: "Build/2c2d640b1aed0422482fb572b8aa33b3.wasm",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "DefaultCompany",
       productName: "Photon Lab",
@@ -82,7 +82,7 @@
     };
 
     const script = document.createElement("script");
-    script.src = "Build/1304c5575803d57f93fc23c95264e0c7.loader.js";
+    script.src = "Build/02b270346047b108c346623261363e20.loader.js";
     script.onerror = () => fail(texts.download);
     script.onload = () => {
       createUnityInstance(document.getElementById("unity-canvas"), config, progress => {
